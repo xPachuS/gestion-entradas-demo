@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dashboard de Muelles</title>
+
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: Arial, sans-serif; background: white; padding: 20px; color: #1f2937; text-align: center; overflow-y: auto; }
+    .dashboard-header { margin-bottom: 15px; text-align: center; }
+    .dashboard-header h1 { font-size: 22px; margin-bottom: 4px; color: #111827; }
+    .dashboard-header p { color: #6b7280; font-size: 13px; }
+    table { width: 100%; border-collapse: collapse; border-radius: 8px; overflow: hidden; margin: auto; }
+    thead { background: #111827; color: white; }
+    th, td { text-align: center; padding: 10px 12px; font-size: 13px; border-bottom: 1px solid #e5e7eb; vertical-align: middle; }
+    .status { padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: bold; display: inline-block; }
+    .libre { background: #dcfce7; color: #166534; }
+    .ocupado { background: #fee2e2; color: #991b1b; }
+    .action-btn { background: #ef4444; color: white; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: 600; transition: 0.2s; display: inline-block; }
+    .action-btn:hover { background: #dc2626; }
+    .btn-disabled { background: #f3f4f6; color: #d1d5db; cursor: not-allowed; }
+  </style>
+</head>
+<body>
+
+  <div class="dashboard-header">
+    <h1>Dashboard de Muelles</h1>
+    <p>Control en tiempo real de ocupación</p>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Muelle</th>
+        <th>Estado</th>
+        <th>Vehículo Asignado</th>
+        <th>Material</th>
+        <th>Acción</th>
+      </tr>
+    </thead>
+    <tbody id="tabla-muelles">
+      <!-- Renderizado dinámico -->
+    </tbody>
+  </table>
+
+  <script>
+    function cargarDashboard() {
+      const tbody = document.getElementById('tabla-muelles');
+      const conductores = JSON.parse(localStorage.getItem('conductores')) || [];
+      const muelles = JSON.parse(localStorage.getItem('estadoMuelles')) || { 1: false, 2: false, 3: false };
+      
+      tbody.innerHTML = '';
+
+      for (let i = 1; i <= 3; i++) {
+        const estaOcupado = muelles[i];
+        const conductorEnMuelle = conductores.find(c => c.muelleAsignado === i && c.estado === 'asignado');
+        const tr = document.createElement('tr');
+        
+        if (estaOcupado && conductorEnMuelle) {
+          tr.innerHTML = `
+            <td><strong>Muelle ${i}</strong></td>
+            <td><span class="status ocupado">Ocupado</span></td>
+            <td>${conductorEnMuelle.matricula}</td>
+            <td><strong>${conductorEnMuelle.material || '-'}</strong></td>
+            <td><button class="action-btn" onclick="liberarMuelle(${i})">Liberar</button></td>
+          `;
+        } else {
+          tr.innerHTML = `
+            <td><strong>Muelle ${i}</strong></td>
+            <td><span class="status libre">Libre</span></td>
+            <td>—</td>
+            <td>—</td>
+            <td><button class="action-btn btn-disabled" disabled>Libre</button></td>
+          `;
+        }
+        tbody.appendChild(tr);
+      }
+    }
+
+    function liberarMuelle(numMuelle) {
+      let conductores = JSON.parse(localStorage.getItem('conductores')) || [];
+      let muelles = JSON.parse(localStorage.getItem('estadoMuelles'));
+
+      const idx = conductores.findIndex(c => c.muelleAsignado === numMuelle && c.estado === 'asignado');
+      if (idx !== -1) {
+        conductores[idx].estado = 'completado';
+      }
+      muelles[numMuelle] = false;
+
+      localStorage.setItem('estadoMuelles', JSON.stringify(muelles));
+      localStorage.setItem('conductores', JSON.stringify(conductores));
+      cargarDashboard();
+    }
+
+    window.addEventListener('storage', cargarDashboard);
+    window.onload = cargarDashboard;
+  </script>
+</body>
+</html>

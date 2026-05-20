@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sistema Integrado de Gestión de Muelles</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: Arial, sans-serif;
+      background: #f1f5f9;
+    }
+
+    .system-banner {
+      background: #0f172a;
+      color: white;
+      padding: 0 20px;
+      font-size: 13px;
+      font-weight: bold;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 35px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    
+    .system-banner span {
+      font-size: 11px;
+      color: #94a3b8;
+    }
+
+    .dashboard-container {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: calc(100vh - 35px);
+    }
+
+    .top-row {
+      display: flex;
+      flex-direction: row;
+      width: 100%;
+      height: 52%; 
+    }
+
+    .panel {
+      height: 100%;
+      background: white;
+      overflow: hidden;
+    }
+
+    .panel-register {
+      width: 50%;
+      border-right: 2px solid #e2e8f0;
+    }
+
+    .panel-muelles {
+      width: 50%;
+    }
+
+    .bottom-row {
+      width: 100%;
+      height: 48%; 
+      border-top: 4px solid #cbd5e1;
+      background: white;
+      overflow: hidden;
+    }
+
+    iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="system-banner">
+    <div>📊 CONTROL LOGÍSTICO DE ACCESO Y MUELLES - PANEL DE CONTROL INTEGRADO</div>
+    <div><span>Entorno de Demora LocalStorage</span></div>
+  </div>
+
+  <div class="dashboard-container">
+    <div class="top-row">
+      <div class="panel panel-register">
+        <iframe src="preview-v2.html" title="Registro de Conductores"></iframe>
+      </div>
+      <div class="panel panel-muelles">
+        <iframe src="GestionMuelleDashboard-v2.html" title="Estado de Ocupación de Muelles"></iframe>
+      </div>
+    </div>
+    
+    <div class="bottom-row">
+      <iframe src="ListadoConductores-v2.html" title="Historial y Asignación de Camiones"></iframe>
+    </div>
+  </div>
+
+</body>
+</html>

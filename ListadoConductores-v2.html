@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Asignación de Muelles</title>
+
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: Arial, sans-serif; background: white; padding: 20px; color: #1f2937; text-align: center; }
+    .header { margin-bottom: 15px; text-align: center; }
+    .header h1 { font-size: 22px; margin-bottom: 4px; color: #111827; }
+    .header p { color: #6b7280; font-size: 13px; }
+    
+    .table-wrapper { overflow-x: auto; overflow-y: auto; border-radius: 8px; border: 1px solid #e5e7eb; }
+    table { width: 100%; min-width: 1200px; border-collapse: collapse; margin: auto; }
+    thead { background: #111827; color: white; position: sticky; top: 0; z-index: 10; }
+    th, td { text-align: center; padding: 10px 12px; font-size: 12px; border-bottom: 1px solid #e5e7eb; white-space: nowrap; vertical-align: middle; }
+    tbody tr:hover { background: #f9fafb; }
+    
+    .status { padding: 4px 8px; border-radius: 999px; font-size: 11px; font-weight: bold; display: inline-block; }
+    .en-espera { background: #fef3c7; color: #92400e; }
+    .en-muelle { background: #dbeafe; color: #1d4ed8; }
+    .completado { background: #dcfce7; color: #166534; }
+
+    .btn-muelle { padding: 6px 10px; border: none; border-radius: 4px; font-weight: bold; font-size: 11px; cursor: pointer; transition: 0.2s; margin: 0 2px; color: white; }
+    .btn-m1 { background: #2563eb; }
+    .btn-m2 { background: #059669; }
+    .btn-m3 { background: #d97706; }
+    .btn-muelle:hover:not(:disabled) { filter: brightness(1.1); transform: translateY(-1px); }
+    .btn-muelle:disabled { background: #e5e7eb; color: #9ca3af; cursor: not-allowed; transform: none; }
+    
+    .btn-delete { background: #ef4444; color: white; border: none; width: 24px; height: 24px; border-radius: 4px; font-weight: bold; cursor: pointer; transition: 0.2s; display: inline-flex; align-items: center; justify-content: center; margin: auto; }
+    .btn-delete:hover { background: #dc2626; transform: scale(1.05); }
+    
+    .empty-state { text-align: center; padding: 30px; color: #6b7280; }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <h1>Historial y Asignación de Conductores</h1>
+    <p>Panel de control de accesos y estados de muelle</p>
+  </div>
+
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>Matrículas</th>
+          <th>Material</th>
+          <th>Fecha</th>
+          <th>Hora</th>
+          <th>Origen</th>
+          <th>Destino</th>
+          <th>Teléfono</th>
+          <th>Op.</th>
+          <th>Estado</th>
+          <th style="min-width: 240px;">Acción / Asignación</th>
+          <th style="width: 40px;">X</th>
+        </tr>
+      </thead>
+      <tbody id="tabla-espera">
+        <!-- Las filas se generarán aquí -->
+      </tbody>
+    </table>
+  </div>
+
+  <script>
+    function inicializarMuelles() {
+      if (!localStorage.getItem('estadoMuelles')) {
+        localStorage.setItem('estadoMuelles', JSON.stringify({ 1: false, 2: false, 3: false }));
+      }
+    }
+
+    function cargarLista() {
+      inicializarMuelles();
+      const tbody = document.getElementById('tabla-espera');
+      const conductores = JSON.parse(localStorage.getItem('conductores')) || [];
+      const muelles = JSON.parse(localStorage.getItem('estadoMuelles'));
+      
+      tbody.innerHTML = '';
+
+      if (conductores.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="11" class="empty-state">No hay conductores registrados.</td></tr>';
+        return;
+      }
+
+      conductores.forEach((cond, index) => {
+        const tr = document.createElement('tr');
+        let estadoHtml = '';
+        let accionesHtml = '';
+
+        if (cond.estado === 'pendiente') {
+          estadoHtml = '<span class="status en-espera">En Espera</span>';
+          accionesHtml = `
+            <button class="btn-muelle btn-m1" onclick="asignarMuelle(${index}, 1)" ${muelles[1] ? 'disabled' : ''}>M1</button>
+            <button class="btn-muelle btn-m2" onclick="asignarMuelle(${index}, 2)" ${muelles[2] ? 'disabled' : ''}>M2</button>
+            <button class="btn-muelle btn-m3" onclick="asignarMuelle(${index}, 3)" ${muelles[3] ? 'disabled' : ''}>M3</button>
+          `;
+        } else if (cond.estado === 'asignado') {
+          estadoHtml = `<span class="status en-muelle">Muelle ${cond.muelleAsignado}</span>`;
+          accionesHtml = `<span style="color: #2563eb; font-weight: 600;">Muelle ${cond.muelleAsignado}</span>`;
+        } else if (cond.estado === 'completado') {
+          estadoHtml = '<span class="status completado">Listo</span>';
+          accionesHtml = `<span style="color: #166534; font-weight: bold;">✓ Finalizado</span>`;
+        }
+
+        let operacionTexto = '-';
+        if (cond.operacion === 'Carga') operacionTexto = 'C';
+        else if (cond.operacion === 'Descarga') operacionTexto = 'D';
+          
+        tr.innerHTML = `
+          <td><strong>${cond.matricula} / ${cond.matriculaTrailer || '-'}</strong></td>
+          <td>${cond.material || '-'}</td>
+          <td>${cond.fecha || '-'}</td>
+          <td>${cond.hora || '-'}</td>
+          <td>${cond.origen || '-'}</td>
+          <td>${cond.destino || '-'}</td>
+          <td>${cond.telefono || '-'}</td>
+          <td style="font-weight: bold;">${operacionTexto}</td>
+          <td>${estadoHtml}</td>
+          <td>${accionesHtml}</td>
+          <td>
+            <button class="btn-delete" onclick="eliminarConductor(${index})">X</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function asignarMuelle(indexConductor, numMuelle) {
+      let conductores = JSON.parse(localStorage.getItem('conductores')) || [];
+      let muelles = JSON.parse(localStorage.getItem('estadoMuelles'));
+
+      muelles[numMuelle] = true;
+      conductores[indexConductor].estado = 'asignado';
+      conductores[indexConductor].muelleAsignado = numMuelle;
+
+      localStorage.setItem('estadoMuelles', JSON.stringify(muelles));
+      localStorage.setItem('conductores', JSON.stringify(conductores));
+      cargarLista();
+    }
+
+    function eliminarConductor(index) {
+      if (confirm('¿Eliminar permanentemente?')) {
+        let conductores = JSON.parse(localStorage.getItem('conductores')) || [];
+        const cond = conductores[index];
+        if (cond && cond.estado === 'asignado') {
+          let muelles = JSON.parse(localStorage.getItem('estadoMuelles')) || { 1: false, 2: false, 3: false };
+          if (cond.muelleAsignado) {
+            muelles[cond.muelleAsignado] = false;
+            localStorage.setItem('estadoMuelles', JSON.stringify(muelles));
+          }
+        }
+        conductores.splice(index, 1);
+        localStorage.setItem('conductores', JSON.stringify(conductores));
+        cargarLista();
+      }
+    }
+
+    window.addEventListener('storage', cargarLista);
+    window.onload = cargarLista;
+  </script>
+</body>
+</html>

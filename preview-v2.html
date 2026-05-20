@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Registro de Conductores</title>
+
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: Arial, sans-serif; background: white; padding: 20px; color: #1f2937; overflow-y: auto; }
+    .form-header { margin-bottom: 15px; }
+    .form-header h1 { font-size: 22px; margin-bottom: 4px; color: #111827; }
+    .form-header p { color: #6b7280; font-size: 13px; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .form-group { display: flex; flex-direction: column; }
+    label { margin-bottom: 5px; font-weight: 600; font-size: 13px; }
+    input, select { height: 38px; border: 1px solid #d1d5db; border-radius: 8px; padding: 0 12px; font-size: 13px; transition: 0.2s ease; background: white; }
+    input:focus, select:focus { outline: none; border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,0.15); }
+    input:disabled { background: #f3f4f6; cursor: not-allowed; }
+    
+    .time-wrapper { display: flex; gap: 8px; }
+    .time-wrapper input { flex: 1; }
+    .btn-clock { background: #f3f4f6; border: 1px solid #d1d5db; border-radius: 8px; padding: 0 12px; cursor: pointer; transition: 0.2s; font-size: 16px; display: flex; align-items: center; justify-content: center; }
+    .btn-clock:hover { background: #e5e7eb; border-color: #9ca3af; }
+
+    .submit-section { margin-top: 15px; display: flex; justify-content: flex-end; }
+    .submit-btn { background: #2563eb; color: white; border: none; padding: 10px 20px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; transition: 0.2s ease; }
+    .submit-btn:hover { background: #1d4ed8; transform: translateY(-1px); }
+  </style>
+</head>
+<body>
+
+  <div class="form-header">
+    <h1>Registro de Conductor</h1>
+    <p>Formulario de acceso y gestión logística</p>
+  </div>
+
+  <form id="registro-form">
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Matrícula</label>
+        <input type="text" id="matricula" placeholder="Ej: 1234 ABC" required>
+      </div>
+
+      <div class="form-group">
+        <label>Matrícula Trailer</label>
+        <input type="text" id="matriculaTrailer" placeholder="Ej: TRL-5678">
+      </div>
+
+      <div class="form-group">
+        <label>Fecha</label>
+        <input type="date" id="fecha" required>
+      </div>
+
+      <div class="form-group">
+        <label>Hora</label>
+        <div class="time-wrapper">
+          <input type="time" id="hora" required>
+          <button type="button" class="btn-clock" id="btn-poner-hora" title="Capturar hora actual">⌚</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Operación</label>
+        <select id="operacion" required>
+          <option value="" selected disabled>Seleccionar operación</option>
+          <option value="Carga">Carga</option>
+          <option value="Descarga">Descarga</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Origen</label>
+        <input type="text" id="origen" placeholder="Origen de la mercancía" disabled>
+      </div>
+
+      <div class="form-group">
+        <label>Destino</label>
+        <input type="text" id="destino" placeholder="Destino de la carga" disabled>
+      </div>
+
+      <div class="form-group">
+        <label>Material</label>
+        <select id="material" required>
+          <option value="" selected disabled>Seleccionar material</option>
+          <option value="Cartón 1.04">Cartón 1.04</option>
+          <option value="Cartón 1.05">Cartón 1.05</option>
+          <option value="Polietileno 95/5 A">Polietileno 95/5 A</option>
+          <option value="Polietileno 95/5 B">Polietileno 95/5 B</option>
+          <option value="CDR">CDR</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Teléfono</label>
+        <input type="tel" id="telefono" placeholder="+34 600 000 000">
+      </div>
+    </div>
+
+    <div class="submit-section">
+      <button type="submit" class="submit-btn">Registrar Conductor</button>
+    </div>
+  </form>
+
+  <script>
+    window.addEventListener('DOMContentLoaded', () => {
+      const ahora = new Date();
+      const anio = ahora.getFullYear();
+      const mes = String(ahora.getMonth() + 1).padStart(2, '0');
+      const dia = String(ahora.getDate()).padStart(2, '0');
+      document.getElementById('fecha').value = `${anio}-${mes}-${dia}`;
+      document.getElementById('hora').value = '';
+    });
+
+    const operacionSelect = document.getElementById('operacion');
+    const origenInput = document.getElementById('origen');
+    const destinoInput = document.getElementById('destino');
+
+    operacionSelect.addEventListener('change', function() {
+      if (this.value === 'Carga') {
+        destinoInput.disabled = false;
+        origenInput.disabled = true;
+        origenInput.value = '';
+      } else if (this.value === 'Descarga') {
+        origenInput.disabled = false;
+        destinoInput.disabled = true;
+        destinoInput.value = '';
+      }
+    });
+
+    document.getElementById('registro-form').addEventListener('reset', function() {
+        origenInput.disabled = true;
+        destinoInput.disabled = true;
+    });
+
+    document.getElementById('btn-poner-hora').addEventListener('click', () => {
+      const ahora = new Date();
+      const horas = String(ahora.getHours()).padStart(2, '0');
+      const minutos = String(ahora.getMinutes()).padStart(2, '0');
+      document.getElementById('hora').value = `${horas}:${minutos}`;
+    });
+
+    document.getElementById('registro-form').addEventListener('submit', function(e) {
+      e.preventDefault(); 
+      const selectMaterial = document.getElementById('material');
+      const materialTexto = selectMaterial.value !== "" ? selectMaterial.options[selectMaterial.selectedIndex].text : "-";
+
+      const nuevoConductor = {
+        matricula: document.getElementById('matricula').value,
+        matriculaTrailer: document.getElementById('matriculaTrailer').value || "-",
+        fecha: document.getElementById('fecha').value,
+        hora: document.getElementById('hora').value,
+        operacion: operacionSelect.value,
+        origen: document.getElementById('origen').value || "-",
+        destino: document.getElementById('destino').value || "-",
+        material: materialTexto,
+        telefono: document.getElementById('telefono').value || "-",
+        estado: 'pendiente'
+      };
+
+      let conductores = JSON.parse(localStorage.getItem('conductores')) || [];
+      conductores.push(nuevoConductor);
+      localStorage.setItem('conductores', JSON.stringify(conductores));
+      
+      alert('Conductor registrado con éxito.');
+      this.reset();
+      window.dispatchEvent(new Event('DOMContentLoaded'));
+    });
+  </script>
+</body>
+</html>
